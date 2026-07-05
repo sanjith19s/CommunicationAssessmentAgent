@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An AI-powered dashboard to analyze your written and spoken communication skills, providing feedback on grammar, vocabulary, clarity, and speaking pace.">
+    <title>AI Communication Assessment Agent</title>
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit icon-gradient"></i>
+                <h2>CommsAgent</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="tab-text" id="btn-tab-text">
+                    <i class="fa-solid fa-keyboard"></i>
+                    <span>Text Analysis</span>
+                </button>
+                <button class="nav-item" data-tab="tab-voice" id="btn-tab-voice">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>Voice Input</span>
+                </button>
+                <button class="nav-item" data-tab="tab-history" id="btn-tab-history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>History Log</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator online"></span>
+                <span>AI Service Connected</span>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="main-heading">Communication Assessment</h1>
+                    <p class="subtitle" id="subtitle-text">Evaluate and improve your writing and speaking proficiency in real time</p>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- Tab 1: Text Analysis -->
+                <section id="tab-text" class="tab-panel active">
+                    <div class="card editor-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-pen-fancy"></i> Written Communication</h3>
+                            <span class="badge">Grammar & Vocabulary</span>
+                        </div>
+                        <div class="card-body">
+                            <textarea id="text-input" placeholder="Type or paste your text here (minimum 5 words recommended for accurate scoring)..." rows="8"></textarea>
+                            <div class="editor-footer">
+                                <span id="text-word-count" class="word-counter">0 words</span>
+                                <button class="btn btn-primary" id="btn-analyze-text">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Performance
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 2: Voice Assessment -->
+                <section id="tab-voice" class="tab-panel">
+                    <div class="grid grid-2">
+                        <!-- Recorder Card -->
+                        <div class="card recorder-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-microphone-lines"></i> Spoken Assessment</h3>
+                                <span class="badge">Speech & Pace</span>
+                            </div>
+                            <div class="card-body voice-panel">
+                                <!-- Mode Selector -->
+                                <div class="mode-selector">
+                                    <label class="radio-label">
+                                        <input type="radio" name="speech-mode" value="backend" checked id="mode-backend">
+                                        <div class="radio-button-card">
+                                            <i class="fa-solid fa-server"></i>
+                                            <div class="radio-text">
+                                                <strong>Advanced Recording</strong>
+                                                <span>Transcribes & calculates speaking pace (WPM)</span>
+                                            </div>
+                                        </div>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="speech-mode" value="client" id="mode-client">
+                                        <div class="radio-button-card">
+                                            <i class="fa-solid fa-bolt"></i>
+                                            <div class="radio-text">
+                                                <strong>Real-time Speech (Web Speech)</strong>
+                                                <span>Transcribes live as you talk</span>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <!-- Recording Interface -->
+                                <div class="recorder-interface">
+                                    <!-- Visualizer -->
+                                    <div class="visualizer-container">
+                                        <canvas id="waveform-canvas" width="400" height="80"></canvas>
+                                        <div id="mic-pulse" class="mic-pulse-ring">
+                                            <i class="fa-solid fa-microphone main-mic-icon"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="timer-display" id="record-timer">00:00</div>
+                                    <div class="status-msg" id="record-status">Click Record to begin speaking</div>
+
+                                    <div class="recording-controls">
+                                        <button class="btn btn-danger" id="btn-record-toggle">
+                                            <i class="fa-solid fa-play"></i> Start Recording
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Transcription Card -->
+                        <div class="card transcription-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-quote-left"></i> Speech Transcription</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="live-transcription" class="transcription-box placeholder-text">
+                                    Transcription will appear here when you speak or after processing...
+                                </div>
+                                <div class="editor-footer">
+                                    <button class="btn btn-secondary" id="btn-analyze-transcription" disabled>
+                                        <i class="fa-solid fa-chart-simple"></i> Analyze Transcription
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 3: History Log -->
+                <section id="tab-history" class="tab-panel">
+                    <div class="card history-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Past Assessments</h3>
+                            <button class="btn btn-danger-outline btn-sm" id="btn-clear-history">
+                                <i class="fa-solid fa-trash-can"></i> Clear History
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Type</th>
+                                            <th>Text Snippet</th>
+                                            <th>Grammar</th>
+                                            <th>Vocabulary</th>
+                                            <th>Clarity</th>
+                                            <th>Overall</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-list">
+                                        <!-- History items will be injected here -->
+                                        <tr class="empty-row">
+                                            <td colspan="8">No history available yet. Complete an assessment to see results here!</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Global Spinner Loading overlay -->
+                <div class="loader-overlay" id="global-loader">
+                    <div class="loader-spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <div class="loader-text">Analyzing your communication...</div>
+                </div>
+
+                <!-- Analysis Results Section (Populated Dynamically) -->
+                <section class="results-section hidden" id="results-panel">
+                    <div class="section-title">
+                        <h2>Assessment Feedback</h2>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="grid grid-4 metrics-grid">
+                        <div class="card metric-card overall">
+                            <div class="circle-chart-container">
+                                <svg viewBox="0 0 36 36" class="circular-chart indigo">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" id="circle-overall" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <text x="18" y="20.35" class="percentage" id="score-overall-text">0%</text>
+                                </svg>
+                            </div>
+                            <h4>Communication Score</h4>
+                            <p class="metric-info">Overall proficiency index</p>
+                        </div>
+
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-icon grammar-bg"><i class="fa-solid fa-spell-check"></i></span>
+                                <span class="metric-percentage" id="score-grammar">0/40</span>
+                            </div>
+                            <h4>Grammar & Spelling</h4>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar grammar-bg" id="bar-grammar" style="width: 0%"></div>
+                            </div>
+                            <p class="metric-info" id="grammar-status">Excellent grammatical flow</p>
+                        </div>
+
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-icon vocab-bg"><i class="fa-solid fa-book-open"></i></span>
+                                <span class="metric-percentage" id="score-vocabulary">0/30</span>
+                            </div>
+                            <h4>Vocabulary Richness</h4>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar vocab-bg" id="bar-vocabulary" style="width: 0%"></div>
+                            </div>
+                            <p class="metric-info" id="vocab-status">Lexical richness index</p>
+                        </div>
+
+                        <div class="card metric-card">
+                            <div class="metric-header">
+                                <span class="metric-icon clarity-bg"><i class="fa-solid fa-face-smile"></i></span>
+                                <span class="metric-percentage" id="score-clarity">0/30</span>
+                            </div>
+                            <h4>Delivery & Clarity</h4>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar clarity-bg" id="bar-clarity" style="width: 0%"></div>
+                            </div>
+                            <p class="metric-info" id="clarity-status">Pace: N/A</p>
+                        </div>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="grid grid-3-1 detail-grid">
+                        <!-- Highlight & Suggestions -->
+                        <div class="card feedback-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-magnifying-glass-chart"></i> Detailed Corrections</h3>
+                            </div>
+                            <div class="card-body">
+                                <h4>Original Text Breakdown</h4>
+                                <div class="highlighted-text-box" id="highlighted-input-box">
+                                    <!-- Highlighted errors will go here -->
+                                </div>
+
+                                <h4 class="margin-top-md">Grammar Suggestions</h4>
+                                <div class="suggestions-list" id="suggestions-list-box">
+                                    <!-- Grammar corrections cards will go here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics panel -->
+                        <div class="card stats-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-pie"></i> Analytics</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="stat-row">
+                                    <span class="stat-label">Word Count</span>
+                                    <span class="stat-value" id="stat-word-count">0</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Unique Words</span>
+                                    <span class="stat-value" id="stat-unique-words">0</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Lexical Diversity</span>
+                                    <span class="stat-value" id="stat-lexical-diversity">0%</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Speaking Pace</span>
+                                    <span class="stat-value" id="stat-wpm">N/A</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Pace Assessment</span>
+                                    <span class="stat-value badge" id="stat-pace-category">N/A</span>
+                                </div>
+                                <hr class="divider">
+                                <div class="suggestion-summary">
+                                    <h4>Suggested Revision</h4>
+                                    <blockquote id="final-suggestion-text" class="suggestion-quote">
+                                        "No major grammar corrections required."
+                                    </blockquote>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

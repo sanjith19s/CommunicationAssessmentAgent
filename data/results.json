@@ -1,0 +1,44 @@
+[
+    {
+        "input": "my project of the creating them to execute of internship",
+        "input_type": "Voice Input",
+        "grammar": 35,
+        "vocabulary": 18,
+        "clarity": 21,
+        "total": 74,
+        "suggestion": "My project of the creating them to execute of internship",
+        "errors": [
+            {
+                "message": "This sentence does not start with an uppercase letter.",
+                "replacements": [
+                    "My"
+                ],
+                "offset": 0,
+                "length": 2,
+                "error_text": "my"
+            }
+        ],
+        "word_count": 10,
+        "unique_words": 9,
+        "lexical_diversity": 0.9,
+        "wpm": 78,
+        "pace_category": "Too Slow",
+        "timestamp": "2026-07-05 09:06:06"
+    },
+    {
+        "input": "Hi good morning",
+        "input_type": "Text Input",
+        "grammar": 40,
+        "vocabulary": 16,
+        "clarity": 30,
+        "total": 86,
+        "suggestion": "Hi good morning",
+        "errors": [],
+        "word_count": 3,
+        "unique_words": 3,
+        "lexical_diversity": 1.0,
+        "wpm": 0,
+        "pace_category": "N/A",
+        "timestamp": "2026-07-05 08:03:55"
+    }
+]
