@@ -1,5 +1,83 @@
 [
     {
+        "username": "testuser",
+        "input": "No speech detected.",
+        "input_type": "Voice Input",
+        "grammar": 40,
+        "vocabulary": 16,
+        "clarity": 30,
+        "total": 86,
+        "suggestion": "No speech detected.",
+        "errors": [],
+        "word_count": 3,
+        "unique_words": 3,
+        "lexical_diversity": 1.0,
+        "wpm": 0,
+        "pace_category": "N/A",
+        "timestamp": "2026-07-12 11:38:02"
+    },
+    {
+        "username": "otheruser",
+        "input": "Testing another user session flow.",
+        "input_type": "Text Input",
+        "grammar": 40,
+        "vocabulary": 18,
+        "clarity": 30,
+        "total": 88,
+        "suggestion": "Testing another user session flow.",
+        "errors": [],
+        "word_count": 5,
+        "unique_words": 5,
+        "lexical_diversity": 1.0,
+        "wpm": 0,
+        "pace_category": "N/A",
+        "timestamp": "2026-07-12 11:38:01"
+    },
+    {
+        "username": "testuser",
+        "input": "I has completed my project yesterday",
+        "input_type": "Text Input",
+        "grammar": 35,
+        "vocabulary": 18,
+        "clarity": 30,
+        "total": 83,
+        "suggestion": "I have completed my project yesterday",
+        "errors": [
+            {
+                "message": "Possible agreement error — use the base form here.",
+                "replacements": [
+                    "have"
+                ],
+                "offset": 2,
+                "length": 3,
+                "error_text": "has"
+            }
+        ],
+        "word_count": 6,
+        "unique_words": 6,
+        "lexical_diversity": 1.0,
+        "wpm": 0,
+        "pace_category": "N/A",
+        "timestamp": "2026-07-12 11:38:00"
+    },
+    {
+        "username": "testuser",
+        "input": "I have completed my project today.",
+        "input_type": "Text Input",
+        "grammar": 40,
+        "vocabulary": 18,
+        "clarity": 30,
+        "total": 88,
+        "suggestion": "I have completed my project today.",
+        "errors": [],
+        "word_count": 6,
+        "unique_words": 6,
+        "lexical_diversity": 1.0,
+        "wpm": 0,
+        "pace_category": "N/A",
+        "timestamp": "2026-07-12 11:38:00"
+    },
+    {
         "input": "my project of the creating them to execute of internship",
         "input_type": "Voice Input",
         "grammar": 35,

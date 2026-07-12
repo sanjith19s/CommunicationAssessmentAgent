@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Secure login page for AI Communication Assessment Agent dashboard. Register or log in to get detailed grammar and speech feedback.">
+    <title>Sign In - AI Communication Assessment Agent</title>
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style (Shared design tokens) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-overlay">
+        <!-- Floating bubbles for aesthetic glassmorphic background -->
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+        
+        <div class="auth-container">
+            <!-- Brand header -->
+            <div class="auth-brand">
+                <i class="fa-solid fa-brain-circuit brand-icon icon-gradient"></i>
+                <h2>CommsAgent</h2>
+                <p>AI Communication Assessment Platform</p>
+            </div>
+
+            <!-- Login / Register Card -->
+            <div class="card auth-card" id="auth-card">
+                <!-- Login View -->
+                <div class="auth-view active" id="login-view">
+                    <h3>Welcome Back</h3>
+                    <p class="auth-subtitle">Sign in to resume your assessment analytics</p>
+                    
+                    <div id="login-alert" class="alert-box hidden"></div>
+                    
+                    <form id="login-form">
+                        <div class="input-group">
+                            <label for="login-username"><i class="fa-solid fa-user"></i> Username</label>
+                            <input type="text" id="login-username" placeholder="Enter username" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                            <input type="password" id="login-password" placeholder="Enter password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Sign In <i class="fa-solid fa-right-to-bracket"></i>
+                        </button>
+                    </form>
+                    <div class="auth-toggle">
+                        Don't have an account? <a href="#" id="link-to-register">Create Account</a>
+                    </div>
+                </div>
+
+                <!-- Registration View -->
+                <div class="auth-view" id="register-view">
+                    <h3>Create Account</h3>
+                    <p class="auth-subtitle">Register to unlock personalized speech analytics</p>
+                    
+                    <div id="register-alert" class="alert-box hidden"></div>
+                    
+                    <form id="register-form">
+                        <div class="input-group">
+                            <label for="register-username"><i class="fa-solid fa-user"></i> Username</label>
+                            <input type="text" id="register-username" placeholder="Choose a username" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="register-password"><i class="fa-solid fa-lock"></i> Password</label>
+                            <input type="password" id="register-password" placeholder="Choose a password (min 4 characters)" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="register-confirm-password"><i class="fa-solid fa-shield-halved"></i> Confirm Password</label>
+                            <input type="password" id="register-confirm-password" placeholder="Confirm password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Register <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </form>
+                    <div class="auth-toggle">
+                        Already have an account? <a href="#" id="link-to-login">Sign In</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="auth-footer">
+                &copy; 2026 CommsAgent. Act as a Senior Developer Solution.
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Register Toggle and API handling -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginView = document.getElementById('login-view');
+            const registerView = document.getElementById('register-view');
+            const linkToRegister = document.getElementById('link-to-register');
+            const linkToLogin = document.getElementById('link-to-login');
+            
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginAlert = document.getElementById('login-alert');
+            const registerAlert = document.getElementById('register-alert');
+
+            // --- Toggle between Login and Register ---
+            linkToRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                loginView.classList.remove('active');
+                setTimeout(() => {
+                    registerView.classList.add('active');
+                }, 100);
+                loginAlert.classList.add('hidden');
+                loginForm.reset();
+            });
+
+            linkToLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                registerView.classList.remove('active');
+                setTimeout(() => {
+                    loginView.classList.add('active');
+                }, 100);
+                registerAlert.classList.add('hidden');
+                registerForm.reset();
+            });
+
+            // --- Alert Message helper ---
+            function showAlert(alertEl, message, isSuccess = false) {
+                alertEl.textContent = message;
+                alertEl.className = `alert-box ${isSuccess ? 'alert-success' : 'alert-danger'}`;
+                alertEl.classList.remove('hidden');
+            }
+
+            // --- Handle Login Form Submission ---
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginAlert.classList.add('hidden');
+                
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value;
+
+                try {
+                    const response = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        showAlert(loginAlert, "Success! Redirecting...", true);
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 800);
+                    } else {
+                        showAlert(loginAlert, data.error || "Login failed.");
+                    }
+                } catch (error) {
+                    console.error("Login request error:", error);
+                    showAlert(loginAlert, "Connection error. Please try again.");
+                }
+            });
+
+            // --- Handle Register Form Submission ---
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                registerAlert.classList.add('hidden');
+                
+                const username = document.getElementById('register-username').value.trim();
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('register-confirm-password').value;
+
+                if (password !== confirmPassword) {
+                    showAlert(registerAlert, "Passwords do not match.");
+                    return;
+                }
+
+                if (password.length < 4) {
+                    showAlert(registerAlert, "Password must be at least 4 characters long.");
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showAlert(registerAlert, "Registered successfully! Redirecting...", true);
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 800);
+                    } else {
+                        showAlert(registerAlert, data.error || "Registration failed.");
+                    }
+                } catch (error) {
+                    console.error("Registration request error:", error);
+                    showAlert(registerAlert, "Connection error. Please try again.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

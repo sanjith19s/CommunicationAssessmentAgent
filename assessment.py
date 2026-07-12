@@ -14,13 +14,14 @@ except Exception as e:
         def correct(self, text): return text
     tool = DummyTool()
 
-def assess_text(text, input_type="Text Input", duration=None):
+def assess_text(text, input_type="Text Input", duration=None, username=None):
     """
     Analyzes input text for grammar, vocabulary richness, and clarity.
     Returns a dictionary of metrics, errors, and corrected text.
     """
     if not text or not text.strip():
         return {
+            "username": username,
             "input": "",
             "input_type": input_type,
             "grammar": 0,
@@ -103,6 +104,7 @@ def assess_text(text, input_type="Text Input", duration=None):
     total = grammar_score + vocabulary_score + clarity_score
 
     result = {
+        "username": username,
         "input": text,
         "input_type": input_type,
         "grammar": grammar_score,

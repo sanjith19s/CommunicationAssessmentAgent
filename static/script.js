@@ -114,6 +114,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ text })
             });
 
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
             if (!response.ok) {
                 const errData = await response.json();
                 throw new Error(errData.error || 'Server returned an error.');
@@ -296,6 +300,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: formData
             });
 
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
             if (!response.ok) {
                 const errData = await response.json();
                 throw new Error(errData.error || 'Server error during audio processing.');
@@ -426,6 +434,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ text })
             });
 
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
             if (!response.ok) {
                 throw new Error('Server returned an error.');
             }
@@ -645,6 +657,10 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadHistory() {
         try {
             const response = await fetch('/api/history');
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
             const data = await response.json();
             
             historyList.innerHTML = '';
@@ -707,6 +723,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.ok) {
                 loadHistory();
                 resultsPanel.classList.add('hidden');
+            } else if (response.status === 401) {
+                window.location.href = '/login';
             } else {
                 alert('Failed to clear history.');
             }
